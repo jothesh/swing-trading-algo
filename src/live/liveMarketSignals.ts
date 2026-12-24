@@ -124,7 +124,7 @@ export async function evaluateStockLive(
   // 2. Does the history already include today's (possibly
   // still-forming) candle, or do we need to append one
   // using the live quote?
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const lastHistoryDate = history[history.length - 1]?.date;
 
   let workingCandles = [...history];
@@ -136,7 +136,7 @@ export async function evaluateStockLive(
       high: quote.dayHigh,
       low: quote.dayLow,
       close: quote.currentPrice, // "close so far" — will change until market closes
-      volume: 0, // not meaningful mid-day; strategy volume checks are tolerant of low readings here
+      volume: quote.volume, // use the live session volume; if unavailable, the liquidity filter fails safely
     });
   } else {
     // Yahoo already gave us today's row — patch it with
@@ -147,6 +147,7 @@ export async function evaluateStockLive(
       last.close = quote.currentPrice;
       last.high = Math.max(last.high, quote.dayHigh);
       last.low = Math.min(last.low, quote.dayLow);
+      last.volume = Math.max(last.volume, quote.volume);
     }
   }
 

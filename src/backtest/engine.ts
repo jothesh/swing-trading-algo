@@ -92,7 +92,8 @@ export function runBacktest(
       if (quantity <= 0) continue;
 
       inTrade = true;
-      i += 1;
+      // The for-loop advances to nextCandle naturally. Process that candle
+      // immediately so a stop/target touched on entry day is not missed.
       continue;
     }
 
